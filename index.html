@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Lernspiel: Uhrzeiten ablesen, laut sagen und einstellen, auf Deutsch und Englisch.">
+<meta name="theme-color" content="#1f5fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Uhr lernen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Louis lernt die Uhr</title>
+<meta name="claude:search" content="Lernspiel für Kinder zum Uhrlesen mit einer großen, farbigen Lernuhr. Man liest analoge Uhrzeiten ab, sagt sie laut auf Deutsch und Englisch und stellt die Zeiger selbst ein, in sechs Levels bis zur 24-Stunden-Zeit und a.m./p.m. Mit Sternen, Vorlesestimme und Spickzettel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+/* Layout: ein Lerntisch. Große Lernuhr links, Aufgabenkarte rechts, darunter Spickzettel und Elterntipps. Auf dem Handy untereinander. */
+:root{
+  --bg:#e8eef3; --surface:#ffffff; --surface-2:#f2f5f9; --ink:#15213a; --muted:#53647e; --line:#d2dbe5;
+  --accent:#1f5fd1; --accent-ink:#ffffff; --sun:#eea300;
+  --good:#167a46; --good-bg:#e2f4e9; --warn:#8f5200; --warn-bg:#fff2d3;
+  --face:#fffdf7; --face-ink:#15213a; --face-tick:#97a4b6; --hand-h:#d93d25; --hand-m:#1f5fd1;
+  --past:rgba(31,95,209,.11); --to:rgba(238,163,0,.18);
+  --night:#34437a; --dawn:#ffc58a; --day:#ffe17a; --dusk:#f0925a;
+  --f-display:"Baloo 2","Arial Rounded MT Bold",system-ui,sans-serif;
+  --f-body:"Andika","Trebuchet MS",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1626; --surface:#17223a; --surface-2:#1f2c47; --ink:#e9eef7; --muted:#a3b2c9; --line:#2c3c5b;
+  --accent:#6b9cff; --accent-ink:#0b1322; --sun:#ffc23d;
+  --good:#5ad596; --good-bg:#14352a; --warn:#ffcf70; --warn-bg:#3a2c0f;
+  --face:#f7f4ec; --night:#5266a8; --dawn:#e9a96a; --day:#f2cf5e; --dusk:#d97a45; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1626; --surface:#17223a; --surface-2:#1f2c47; --ink:#e9eef7; --muted:#a3b2c9; --line:#2c3c5b;
+  --accent:#6b9cff; --accent-ink:#0b1322; --sun:#ffc23d;
+  --good:#5ad596; --good-bg:#14352a; --warn:#ffcf70; --warn-bg:#3a2c0f;
+  --face:#f7f4ec; --night:#5266a8; --dawn:#e9a96a; --day:#f2cf5e; --dusk:#d97a45; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{max-width:1060px;margin:0 auto;padding-inline:16px;padding-block:20px 56px;display:grid;gap:18px}
+
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand .mini{flex:none}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5.2vw,44px);line-height:1;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.stars{display:flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 16px 4px 8px;font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums}
+.stars svg{width:30px;height:30px;color:var(--sun)}
+.stars .lbl{font-size:14px;font-weight:600;color:var(--muted)}
+.stars.pop svg{animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(18deg)}100%{transform:scale(1)}}
+
+/* Modus */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--surface);padding:6px;border-radius:22px;border:2px solid var(--line)}
+.modes button{font-family:var(--f-display);font-weight:700;font-size:20px;border:0;background:transparent;border-radius:16px;padding:8px 6px 10px;cursor:pointer;display:grid;line-height:1.15;gap:2px}
+.modes button small{font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted)}
+.modes button:hover{background:var(--surface-2)}
+.modes button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.modes button[aria-selected="true"] small{color:inherit;opacity:.85}
+
+/* Einstellungen */
+.settings{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
+.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.glabel{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.chip{font-size:14px;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px;cursor:pointer;line-height:1.5}
+.chip b{font-family:var(--f-display);font-weight:800;margin-right:2px}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.chip .done{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-left:6px;vertical-align:1px}
+
+/* Lerntisch */
+.desk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.clockcard,.task{background:var(--surface);border:2px solid var(--line);border-radius:28px}
+.clockcard{padding:16px 16px 18px;display:grid;gap:12px;justify-items:center}
+#clock{width:100%;max-width:460px;aspect-ratio:1;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body.set-mode #clock{touch-action:none;cursor:grab}
+body.set-mode #clock.dragging{cursor:grabbing}
+.task{padding:22px;display:grid;gap:16px;min-width:0;align-content:start}
+@media (max-width:780px){
+  .desk{grid-template-columns:1fr}
+  #clock{max-width:min(100%,46vh)}
+}
+
+/* Uhr */
+.rim{fill:var(--face-ink)}
+.face{fill:var(--face)}
+.past{fill:var(--past)} .to{fill:var(--to)}
+.tk{stroke:var(--face-tick);stroke-width:1.2}
+.tk5{stroke:var(--face-ink);stroke-width:2.6;stroke-linecap:round}
+.num{font-family:var(--f-display);font-weight:800;text-anchor:middle;dominant-baseline:central}
+.num-plain{fill:var(--face-ink);font-size:19px}
+.num-help{fill:var(--hand-h);font-size:16px}
+.badge circle{fill:var(--face);stroke:var(--hand-m);stroke-width:1.2}
+.badge text{fill:var(--hand-m);font-family:var(--f-display);font-weight:800;font-size:8.6px;text-anchor:middle;dominant-baseline:central}
+#hh rect{fill:var(--hand-h)} #mh rect{fill:var(--hand-m)}
+.cap1{fill:var(--face-ink)} .cap2{fill:var(--face)}
+.hand{transform-box:view-box;transform-origin:120px 120px;transition:transform .7s cubic-bezier(.34,1.35,.5,1)}
+#clock.instant .hand{transition:none}
+#clock.nohelp .help,#clock:not(.nohelp) .num-plain{display:none}
+#clock.nohelp .num-help{display:none}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:22px;height:8px;border-radius:4px;display:inline-block;flex:none}
+.sw.h{background:var(--hand-h);width:14px;height:8px}
+.sw.m{background:var(--hand-m)}
+.sw.p,.sw.t{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line)}
+.sw.p{background:linear-gradient(var(--past),var(--past)),var(--face)}
+.sw.t{background:linear-gradient(var(--to),var(--to)),var(--face)}
+.setctl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* Aufgabenkarte */
+.eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.15}
+.pill{font-family:var(--f-body);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:2px 10px;background:var(--surface-2);border:2px solid var(--line);color:var(--muted)}
+.pill.en{color:var(--accent);border-color:var(--accent)}
+.hint{margin:0;color:var(--muted);font-size:15px}
+.lead{margin:0;font-size:18px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:440px){.choices{grid-template-columns:1fr}}
+.choice{font-size:18px;font-weight:700;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--surface-2);cursor:pointer;display:flex;gap:10px;align-items:center;line-height:1.25;min-height:58px}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice:disabled{cursor:default}
+.choice .key{font-family:var(--f-display);font-weight:800;font-size:14px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);flex:none;color:var(--muted)}
+.choice.right{border-color:var(--good);background:var(--good-bg)}
+.choice.right .key{border-color:var(--good);color:var(--good)}
+.choice.wrong{border-color:var(--warn);background:var(--warn-bg)}
+.choice.dim{opacity:.55}
+.target{margin:0;font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.6vw,38px);line-height:1.1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.fb{border-radius:18px;padding:12px 16px;font-size:16px}
+.fb.ok{background:var(--good-bg)} .fb.ok strong{color:var(--good)}
+.fb.no{background:var(--warn-bg)} .fb.no strong{color:var(--warn)}
+.fb p{margin:0} .fb p+p{margin-top:6px}
+
+.sol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center;border:2px dashed var(--line);border-radius:18px;padding:12px 16px}
+.digital{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2}
+.solrow{display:flex;align-items:center;gap:10px;min-width:0}
+.solrow .lang{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);width:24px;flex:none}
+.solrow .ph{min-width:0;flex:1}
+.solrow .ph b{display:block;font-size:20px;line-height:1.2}
+.solrow .alt{display:block;font-size:13.5px;color:var(--muted)}
+@media (max-width:440px){.sol{grid-template-columns:1fr}.digital{grid-row:auto}}
+
+.btn{font-weight:700;font-size:17px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);padding:10px 18px;cursor:pointer;line-height:1.3}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:19px;padding:12px 22px}
+.btn.good{background:var(--good);border-color:var(--good);color:var(--surface)}
+.btn.small{font-size:15px;padding:6px 12px;border-radius:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spk{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--accent)}
+.spk:hover{border-color:var(--accent)}
+.spk svg{width:22px;height:22px}
+
+.prog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:2px solid var(--line);padding-top:14px;font-size:14px;color:var(--muted)}
+.dots{display:flex;gap:5px}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--surface-2);border:2px solid var(--line)}
+.dots i.on{background:var(--sun);border-color:var(--sun)}
+
+/* Spickzettel */
+.sheet{background:var(--surface);border:2px solid var(--line);border-radius:28px;padding:22px;display:grid;gap:14px;min-width:0}
+h2{font-family:var(--f-display);font-weight:800;font-size:28px;line-height:1.1;margin:0;text-wrap:balance}
+.sheet>p{margin:0;color:var(--muted);max-width:65ch}
+.vocab{display:flex;flex-wrap:wrap;gap:8px}
+.vocab span{background:var(--surface-2);border-radius:12px;padding:5px 12px;font-size:15px}
+.vocab b{color:var(--accent)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15.5px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 10px;border-bottom:2px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.dig{font-family:var(--f-display);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+td .mini{display:block}
+tr.key td{background:var(--surface-2)}
+.trap{background:var(--warn-bg);border-radius:18px;padding:12px 16px;max-width:none}
+.trap strong{color:var(--warn)}
+.trap p{margin:0}
+
+/* Eltern */
+details.parents{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:14px 22px}
+details.parents summary{cursor:pointer;font-family:var(--f-display);font-weight:800;font-size:21px}
+details.parents ul{margin:10px 0 14px;padding-left:20px;max-width:68ch;display:grid;gap:6px}
+
+.mini .m-face{fill:var(--face);stroke:var(--face-ink);stroke-width:2}
+.mini .m-tk{stroke:var(--face-tick);stroke-width:1.4}
+.mini .m-h{stroke:var(--hand-h);stroke-width:3.4;stroke-linecap:round}
+.mini .m-m{stroke:var(--hand-m);stroke-width:2.2;stroke-linecap:round}
+.mini .m-c{fill:var(--face-ink)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:16px;font-weight:700;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center;z-index:5}
+/* Tageszeit (Level 6) */
+.day{width:100%;max-width:440px;display:grid;gap:6px}
+.daylabel{display:flex;align-items:center;gap:8px;justify-content:center;font-family:var(--f-display);font-weight:800;font-size:21px;line-height:1.2;flex-wrap:wrap}
+.daylabel svg{width:26px;height:26px;flex:none}
+.daylabel .en{font-family:var(--f-body);font-weight:400;font-size:15px;color:var(--muted)}
+.daybar{position:relative;display:grid;grid-template-columns:repeat(24,1fr);height:18px;border-radius:9px;overflow:visible}
+.daybar i{display:block;height:100%}
+.daybar i:first-child{border-radius:9px 0 0 9px} .daybar i:last-child{border-radius:0 9px 9px 0}
+.daybar .n{background:var(--night)} .daybar .w{background:var(--dawn)} .daybar .d{background:var(--day)} .daybar .e{background:var(--dusk)}
+.daymark{position:absolute;top:-6px;bottom:-6px;width:5px;margin-left:-2.5px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--surface);transition:left .6s ease}
+.dayticks{position:relative;height:18px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dayticks span{position:absolute;transform:translateX(-50%)}
+.dayticks span:first-child{transform:none} .dayticks span:last-child{transform:translateX(-100%)}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.choice .cd{display:block;font-family:var(--f-display);font-weight:800;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}
+.choice small{display:block;font-weight:400;font-size:14.5px;color:var(--muted)}
+
+/* Stimmen */
+.voicepanel{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:16px 20px;display:grid;gap:12px}
+.vrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.vrow label{font-weight:700;min-width:150px}
+.vrow select{font:inherit;font-size:15px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);max-width:100%;min-width:0;flex:1 1 220px}
+.voicepanel .hint{max-width:75ch}
+
+.h24{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.h24 div{background:var(--surface-2);border-radius:14px;padding:8px 12px;font-size:14px;color:var(--muted);line-height:1.3}
+.h24 b{display:block;font-family:var(--f-display);font-weight:800;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+h3{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.15;margin:8px 0 0}
+/* Handy: Einstellungen einklappbar, Kopf kompakter */
+.setwrap>summary{display:none}
+@media (max-width:600px){
+  .sub{display:none}
+  .brand svg.mini{width:40px;height:40px}
+  .stars{font-size:20px;padding:2px 12px 2px 6px}
+  .stars svg{width:24px;height:24px}
+  .modes button{font-size:17px;padding:10px 4px}
+  .modes button small{display:none}
+  .setwrap{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:10px 14px}
+  .setwrap>summary{display:list-item;cursor:pointer;font-weight:700}
+  .setwrap[open]>summary{margin-bottom:12px}
+  #clock{max-width:min(100%,40vh)}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;justify-items:start}
+}
+@media (prefers-reduced-motion: reduce){ .hand,.daymark{transition:none} .stars.pop svg{animation:none} }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <span id="logo"></span>
+      <div>
+        <h1>Louis lernt die Uhr</h1>
+        <p class="sub">Uhrzeiten ablesen, laut sagen und einstellen. Auf Deutsch und auf Englisch.</p>
+      </div>
+    </div>
+    <div class="stars" id="stars" aria-live="polite">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      <span id="starCount">0</span><span class="lbl">Sterne</span>
+    </div>
+  </header>
+
+  <nav class="modes" role="tablist" aria-label="Spielart">
+    <button role="tab" data-mode="read" id="m-read">Ablesen<small>Welche Uhrzeit stimmt?</small></button>
+    <button role="tab" data-mode="say" id="m-say">Aufsagen<small>Sag sie laut</small></button>
+    <button role="tab" data-mode="set" id="m-set">Uhr stellen<small>Dreh die Zeiger</small></button>
+  </nav>
+
+  <details class="setwrap" id="setwrap" open>
+  <summary id="setsum">Einstellungen</summary>
+  <section class="settings" aria-label="Einstellungen">
+    <div class="group"><span class="glabel">Level</span><div class="group" id="levels"></div></div>
+    <div class="group"><span class="glabel">Sprache</span><div class="group" id="langs"></div></div>
+    <div class="group"><span class="glabel">Extras</span>
+      <button class="chip" id="tHelp">Hilfen auf der Uhr</button>
+      <button class="chip" id="tSound">Ton &amp; Vorlesen</button>
+      <button class="chip" id="tVoice" aria-expanded="false" aria-controls="voicePanel">Stimme wählen</button>
+    </div>
+  </section>
+  </details>
+
+  <section class="voicepanel" id="voicePanel" hidden aria-label="Vorlese-Stimme">
+    <div class="vrow"><label for="vDe">Deutsche Stimme</label><select id="vDe"></select><button class="btn small" data-test="de">Probe hören</button></div>
+    <div class="vrow"><label for="vEn">Englische Stimme</label><select id="vEn"></select><button class="btn small" data-test="en">Probe hören</button></div>
+    <div class="vrow"><label for="vRate">Sprechtempo</label><select id="vRate"><option value="0.8">Langsam</option><option value="0.92">Normal</option><option value="1">Etwas schneller</option></select></div>
+    <p class="hint" id="voiceHint">Das Spiel nimmt automatisch die beste Stimme, die auf diesem Gerät installiert ist. Klingt sie blechern, lohnt es sich, eine bessere Stimme herunterzuladen. iPad und iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch bzw. Englisch (UK) → eine Stimme mit „Erweitert“ oder „Premium“ laden. Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Stimmen verwalten. In Chrome klingen „Google Deutsch“ und „Google UK English“ gut, in Edge die Stimmen mit „Natural“ im Namen. Danach die Seite neu laden und hier auswählen.</p>
+  </section>
+
+  <main class="desk">
+    <div class="clockcard">
+      <svg id="clock" viewBox="0 0 240 240" role="img" aria-label="Lernuhr" tabindex="0"></svg>
+      <div class="legend" id="legend">
+        <span><i class="sw h"></i>kurz &amp; rot: Stunde · hour</span>
+        <span><i class="sw m"></i>lang &amp; blau: Minuten · minutes</span>
+        <span><i class="sw p"></i>rechte Hälfte: nach · past</span>
+        <span><i class="sw t"></i>linke Hälfte: vor · to</span>
+      </div>
+      <div class="day" id="day" hidden>
+        <div class="daylabel" id="dayLabel"></div>
+        <div class="daybar" id="daybar" aria-hidden="true"></div>
+        <div class="dayticks" aria-hidden="true"><span style="left:0">0 Uhr</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24 Uhr</span></div>
+      </div>
+      <div class="setctl" id="setctl" hidden>
+        <button class="btn small" data-hour="-1">− 1 Stunde</button>
+        <button class="btn small" data-hour="1">+ 1 Stunde</button>
+      </div>
+      <div class="setctl" id="halfctl" hidden>
+        <button class="btn small" data-half="0">0 bis 12 Uhr · a.m.</button>
+        <button class="btn small" data-half="1">12 bis 24 Uhr · p.m.</button>
+      </div>
+    </div>
+    <div class="task" id="task" aria-live="polite"></div>
+  </main>
+
+  <section class="sheet" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">Spickzettel</h2>
+    <p>Wohin zeigt der lange blaue Zeiger? Die Tabelle zeigt es am Beispiel drei Uhr. Die Stunde tauschst du einfach aus.</p>
+    <div class="vocab">
+      <span><b>o'clock</b> = Uhr</span>
+      <span><b>past</b> = nach</span>
+      <span><b>to</b> = vor</span>
+      <span><b>quarter</b> = Viertel</span>
+      <span><b>half</b> = halb</span>
+      <span><b>minutes</b> = Minuten</span>
+    </div>
+    <div class="trap"><p><strong>Achtung, Falle bei „halb“!</strong> 3:30 heißt auf Deutsch <b>halb vier</b>, auf Englisch <b>half past three</b>. Deutsch schaut nach vorn zur nächsten Stunde. Englisch schaut zurück auf die Stunde, die gerade vorbei ist.</p></div>
+    <div class="tablewrap"><table>
+      <thead><tr><th></th><th>Blauer Zeiger auf</th><th>Digital</th><th>Deutsch</th><th>English</th></tr></thead>
+      <tbody id="sheetBody"></tbody>
+    </table></div>
+    <h3>24-Stunden-Zeit und a.m. / p.m.</h3>
+    <p>Nach 12 Uhr mittags zählt man auf Deutsch einfach weiter: 1 Uhr nachmittags ist 13 Uhr. Man rechnet 12 dazu. Auf Englisch bleibt es bei 1 bis 12, dafür sagt man <b>a.m.</b> (vor 12 Uhr mittags) oder <b>p.m.</b> (nach 12 Uhr mittags).</p>
+    <div class="h24" id="h24"></div>
+  </section>
+
+  <details class="parents">
+    <summary>Tipps für Eltern</summary>
+    <ul>
+      <li>Jeden Tag 5 bis 10 Minuten reichen. Kurz und oft bringt mehr als einmal lang.</li>
+      <li>Mit Level 1 anfangen. Sind 10 Sterne in einem Level gesammelt, bekommt das Level einen gelben Punkt, dann geht es ins nächste.</li>
+      <li><b>Aufsagen:</b> Louis sagt die Uhrzeit laut, dann tippt er auf „Lösung zeigen“ und hört sie sich an. Nur wenn er es wirklich richtig gesagt hat, gibt es einen Stern. Was noch nicht klappt, kommt ein paar Runden später wieder.</li>
+      <li>Für die Englischstunde die Sprache auf „English“ stellen. „Beides“ mischt Deutsch und Englisch.</li>
+      <li>Wenn es gut läuft, die „Hilfen auf der Uhr“ ausschalten. Dann sieht die Uhr aus wie eine normale Uhr.</li>
+      <li><b>Level 6 (24 Stunden):</b> Unter der Uhr steht, ob es Morgen, Nachmittag oder Abend ist. Louis rechnet daraus die 24-Stunden-Zeit aus, zum Beispiel 15:30 Uhr. Auf Englisch übt er dabei a.m. und p.m.</li>
+      <li>Klingt die Vorlesestimme komisch, oben auf „Stimme wählen“ tippen. Dort steht auch, wie man auf iPad, iPhone oder Mac bessere Stimmen lädt.</li>
+      <li><b>Als App auf Handy oder Tablet:</b> iPhone und iPad: in Safari unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Android: in Chrome oben rechts auf die drei Punkte, dann „App installieren“ oder „Zum Startbildschirm hinzufügen“. Danach startet das Spiel mit eigenem Symbol und läuft auch ohne Internet.</li>
+      <li>Die Sterne werden auf diesem Gerät gespeichert.</li>
+    </ul>
+    <button class="btn small" id="reset">Sterne zurücksetzen</button>
+  </details>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const GOAL = 10;
+const KEY = 'louis-uhr-v1';
+const LEVELS = [
+  {n:1, name:'Volle Stunden'},
+  {n:2, name:'Halbe Stunden'},
+  {n:3, name:'Viertelstunden'},
+  {n:4, name:'5 Minuten'},
+  {n:5, name:'Jede Minute'},
+  {n:6, name:'24 Stunden'}
+];
+const PRAISE = ['Super!','Klasse, Louis!','Genau!','Stark!','Richtig gut!','Volltreffer!'];
+const EMPTY_PROG = () => ({1:0,2:0,3:0,4:0,5:0,6:0});
+
+const S = {mode:'read', level:1, lang:'de', help:true, sound:true, stars:0, prog:EMPTY_PROG(), voiceDe:'', voiceEn:'', rate:0.92};
+try {
+  const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (d) { Object.assign(S, d); S.prog = Object.assign(EMPTY_PROG(), d.prog || {}); }
+} catch (e) {}
+if (!['read','say','set'].includes(S.mode)) S.mode = 'read';
+if (!(S.level >= 1 && S.level <= LEVELS.length)) S.level = 1;
+if (!['de','en','both'].includes(S.lang)) S.lang = 'de';
+if (![0.8, 0.92, 1].includes(Number(S.rate))) S.rate = 0.92;
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- Zahlen und Uhrzeit-Sätze ---------- */
+const DE_N = ['null','eins','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn','elf','zwölf','dreizehn','vierzehn','fünfzehn','sechzehn','siebzehn','achtzehn','neunzehn','zwanzig'];
+const DE_T = {2:'zwanzig',3:'dreißig',4:'vierzig',5:'fünfzig'};
+function deNum(n){ if (n <= 20) return DE_N[n]; const t = Math.floor(n/10), o = n%10; if (!o) return DE_T[t]; return (o===1?'ein':DE_N[o]) + 'und' + DE_T[t]; }
+function deMin(x){ if (x === 1) return 'eine Minute'; return x%5===0 ? deNum(x) : deNum(x) + ' Minuten'; }
+const deHourUhr = h => (h === 1 ? 'ein' : deNum(h)) + ' Uhr';
+const EN_N = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const EN_T = {2:'twenty',3:'thirty',4:'forty',5:'fifty'};
+function enNum(n){ if (n < 20) return EN_N[n]; const t = Math.floor(n/10), o = n%10; return o ? EN_T[t] + '-' + EN_N[o] : EN_T[t]; }
+function enMin(x){ return x%5===0 ? enNum(x) : enNum(x) + (x===1 ? ' minute' : ' minutes'); }
+
+const hourOf = t => (Math.floor(t/60) % 12) || 12;
+const hour24 = t => Math.floor(t/60) % 24;
+const mod = (a, n) => ((a % n) + n) % n;
+const pad = n => String(n).padStart(2,'0');
+const digital = t => hourOf(t) + ':' + pad(t%60);
+const d24 = t => pad(hour24(t)) + ':' + pad(t%60);
+const ampm = t => hour24(t) < 12 ? 'a.m.' : 'p.m.';
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const domain = lv => lv === 6 ? 1440 : 720;
+
+function de(t){
+  const h = hourOf(t), m = t%60, nh = h%12+1, H = deNum(h), NH = deNum(nh);
+  const alts = []; let main;
+  if (m === 0) main = deHourUhr(h);
+  else if (m === 15) main = 'Viertel nach ' + H;
+  else if (m === 30) main = 'halb ' + NH;
+  else if (m === 45) main = 'Viertel vor ' + NH;
+  else if (m <= 20) { main = deMin(m) + ' nach ' + H; if (m === 20) alts.push('zehn vor halb ' + NH); }
+  else if (m < 30) main = deMin(30-m) + ' vor halb ' + NH;
+  else if (m < 40) main = deMin(m-30) + ' nach halb ' + NH;
+  else { main = deMin(60-m) + ' vor ' + NH; if (m === 40) alts.push('zehn nach halb ' + NH); }
+  if (m) alts.push(deHourUhr(h) + ' ' + deNum(m));
+  return {main, alts};
+}
+function en(t){
+  const h = hourOf(t), m = t%60, nh = h%12+1, H = enNum(h), NH = enNum(nh);
+  const alts = []; let main;
+  if (m === 0) main = H + " o'clock";
+  else if (m === 15) { main = 'quarter past ' + H; alts.push('a quarter past ' + H); }
+  else if (m === 30) main = 'half past ' + H;
+  else if (m === 45) { main = 'quarter to ' + NH; alts.push('a quarter to ' + NH); }
+  else if (m < 30) main = enMin(m) + ' past ' + H;
+  else main = enMin(60-m) + ' to ' + NH;
+  if (m) alts.push(H + ' ' + (m < 10 ? 'oh ' + enNum(m) : enNum(m)));
+  return {main, alts};
+}
+
+/* Tageszeiten für Level 6 */
+function deNoun(h){ return h < 5 ? 'in der Nacht' : h < 10 ? 'am Morgen' : h < 12 ? 'am Vormittag' : h < 14 ? 'am Mittag' : h < 18 ? 'am Nachmittag' : h < 22 ? 'am Abend' : 'in der Nacht'; }
+function deAdv(h){ return h < 5 ? 'nachts' : h < 10 ? 'morgens' : h < 12 ? 'vormittags' : h < 14 ? 'mittags' : h < 18 ? 'nachmittags' : h < 22 ? 'abends' : 'nachts'; }
+function enPart(h){ return h < 5 ? 'at night' : h < 12 ? 'in the morning' : h < 18 ? 'in the afternoon' : h < 22 ? 'in the evening' : 'at night'; }
+function de24(t){
+  const h = hour24(t), m = t%60;
+  const main = deHourUhr(h) + (m ? ' ' + deNum(m) : '');
+  const alts = [];
+  if (t === 0) alts.push('Mitternacht');
+  if (t === 720) alts.push('Mittag');
+  alts.push(de(t).main + ' ' + deAdv(h));
+  return {main, alts};
+}
+function en24(t){
+  const h = hour24(t), m = t%60, H = enNum(hourOf(t)), ap = ampm(t);
+  const main = H + (m ? ' ' + (m < 10 ? 'oh ' + enNum(m) : enNum(m)) : '') + ' ' + ap;
+  const alts = [digital(t) + ' ' + ap];
+  if (t === 0) alts.push('midnight');
+  if (t === 720) alts.push('noon');
+  alts.push(en(t).main + ' ' + enPart(h));
+  return {main, alts};
+}
+const phrase = (t, lang, lv = S.level) => lv === 6 ? (lang === 'de' ? de24(t) : en24(t)) : (lang === 'de' ? de(t) : en(t));
+const shown = (t, lang, lv = S.level) => lv === 6 ? (lang === 'de' ? d24(t) : digital(t) + ' ' + ampm(t)) : digital(t);
+
+function tip(t, lang){
+  const h = hourOf(t), m = t%60, nh = h%12+1;
+  const a = m === 0 ? `Der kurze rote Zeiger zeigt genau auf die ${h}.` : `Der kurze rote Zeiger steht zwischen der ${h} und der ${nh}.`;
+  let b;
+  if (m === 0) b = 'Der lange blaue Zeiger zeigt auf die 12, also volle Stunde.';
+  else if (m%5 === 0) b = `Der lange blaue Zeiger zeigt auf die ${m/5}, das sind ${m} Minuten.`;
+  else { const r = m%5; b = `Der lange blaue Zeiger steht ${r} ${r===1?'Strich':'Striche'} hinter der ${Math.floor(m/5) || 12}, das sind ${m} Minuten.`; }
+  let c = '';
+  if (lang === 'de' && m > 20) c = `Bei „halb“ und „vor“ sagt man schon die nächste Stunde: ${deNum(nh)}.`;
+  if (lang === 'en' && m === 30) c = `Englisch sagt „half past“ mit der Stunde, die schon vorbei ist: ${enNum(h)}. Auf Deutsch wäre das „halb ${deNum(nh)}“.`;
+  else if (lang === 'en' && m > 30) c = `Bei „to“ sagt man schon die nächste Stunde: ${enNum(nh)}.`;
+  return [a, b, c].filter(Boolean).join(' ');
+}
+function tip24(t, lang){
+  const h = hour24(t), h12 = hourOf(t);
+  const a = `Es ist ${deNoun(h).split(' ').pop()}, und die Uhr zeigt ${digital(t)}.`;
+  let b;
+  if (h === 0) b = `Um Mitternacht fängt der Tag mit 0 Uhr neu an. Darum schreibt man ${d24(t)}.`;
+  else if (h < 12) b = `Vor 12 Uhr mittags bleibt die Stunde gleich: ${h}.`;
+  else if (h === 12) b = 'Mittags ist es 12 Uhr, da muss man nichts rechnen.';
+  else b = `Nach 12 Uhr mittags rechnet man 12 dazu: ${h12} + 12 = ${h}.`;
+  const c = lang === 'en' ? `Auf Englisch rechnet man nicht, sondern sagt ${h < 12 ? '„a.m.“, weil es vor 12 Uhr mittags ist' : '„p.m.“, weil es nach 12 Uhr mittags ist'}.` : '';
+  return [a, b, c].filter(Boolean).join(' ');
+}
+const tipFor = (t, lang) => S.level === 6 ? tip24(t, lang) : tip(t, lang);
+
+/* ---------- Aufgaben ---------- */
+const rnd = n => Math.floor(Math.random()*n);
+function allowed(level, m){
+  if (level === 1) return m === 0;
+  if (level === 2) return m === 0 || m === 30;
+  if (level === 3) return m % 15 === 0;
+  if (level === 4 || level === 6) return m % 5 === 0;
+  return true;
+}
+function randomTime(level){
+  if (level === 6) {
+    const h = Math.random() < .65 ? 13 + rnd(11) : rnd(13);
+    const m = [0,0,15,30,30,45,rnd(12)*5][rnd(7)];
+    return h*60 + m;
+  }
+  const h = 1 + rnd(12); let m;
+  if (level === 1) m = 0;
+  else if (level === 2) m = Math.random() < .7 ? 30 : 0;
+  else if (level === 3) m = [15,45,15,45,30,0][rnd(6)];
+  else if (level === 4) m = rnd(12)*5;
+  else m = rnd(60);
+  return (h%12)*60 + m;
+}
+function distractors(t, level){
+  const h = hourOf(t), m = t%60, c = [];
+  if (level === 6) {
+    const H = hour24(t);
+    c.push(t + 720);                                   // 3:30 statt 15:30
+    if (H >= 13 && H <= 21) c.push(t - 120);           // 13 Uhr statt 15 Uhr (10 statt 12 dazugerechnet)
+    c.push(t + 60, t - 60, t + 30, t - 30, t + 15, t - 15, t + 5, t - 5);
+  } else {
+    c.push(m >= 30 ? t-60 : t+60);                              // Stunde verrutscht (halb drei statt halb vier)
+    if (m%5 === 0 && m !== 0) c.push(((m/5)%12)*60 + (h%12)*5); // Zeiger vertauscht
+    if (m !== 0 && m !== 30) c.push(Math.floor(t/60)*60 + (60-m)); // gespiegelt (Viertel nach / Viertel vor)
+    c.push(m >= 30 ? t+60 : t-60, t-30, t+30, t+15, t-15, t+5, t-5, t+1, t-1);
+  }
+  const D = domain(level), out = [];
+  for (let x of c) { x = mod(x, D); if (x !== t && allowed(level, x%60) && !out.includes(x)) out.push(x); if (out.length === 3) break; }
+  let guard = 0;
+  while (out.length < 3 && guard++ < 200) { const x = randomTime(level); if (x !== t && !out.includes(x)) out.push(x); }
+  return out;
+}
+function shuffle(a){ for (let i = a.length-1; i > 0; i--) { const j = rnd(i+1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+let Q = null, qCount = 0, lastT = -1, retry = [], setT = 0;
+function pickTime(){
+  const i = retry.findIndex(r => r.due <= qCount && r.level === S.level);
+  if (i >= 0) return retry.splice(i,1)[0].t;
+  let t, n = 0;
+  do { t = randomTime(S.level); } while (t === lastT && n++ < 20);
+  return t;
+}
+function newQuestion(){
+  qCount++;
+  const t = pickTime(); lastT = t;
+  const lang = S.lang === 'both' ? (Math.random() < .5 ? 'de' : 'en') : S.lang;
+  Q = {t, lang, done:false, first:true, revealed:false, praise: PRAISE[rnd(PRAISE.length)]};
+  if (S.mode === 'read') { Q.choices = shuffle([t, ...distractors(t, S.level)]); setHands(t, true); }
+  else if (S.mode === 'say') setHands(t, true);
+  else { setT = t === 0 ? 360 : 0; setHands(setT, true); }
+  renderTask();
+}
+
+/* ---------- Uhr ---------- */
+const clock = $('#clock');
+function pol(r, deg){ const a = deg*Math.PI/180; return [120 + Math.sin(a)*r, 120 - Math.cos(a)*r]; }
+function buildClock(){
+  let s = '<circle cx="120" cy="120" r="100.5" class="rim"/><circle cx="120" cy="120" r="96" class="face"/>';
+  s += '<g class="help"><path class="past" d="M120 120 L120 24 A96 96 0 0 1 120 216 Z"/><path class="to" d="M120 120 L120 216 A96 96 0 0 1 120 24 Z"/></g>';
+  for (let i = 0; i < 60; i++) {
+    const big = i%5 === 0, [x1,y1] = pol(big ? 84 : 89.5, i*6), [x2,y2] = pol(93.5, i*6);
+    s += `<line class="${big?'tk5':'tk'}" x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>`;
+  }
+  for (let n = 1; n <= 12; n++) {
+    const [px,py] = pol(72, n*30), [hx,hy] = pol(70, n*30);
+    s += `<text class="num num-plain" x="${px.toFixed(2)}" y="${py.toFixed(2)}">${n}</text>`;
+    s += `<text class="num num-help" x="${hx.toFixed(2)}" y="${hy.toFixed(2)}">${n}</text>`;
+  }
+  s += '<g class="help">';
+  for (let i = 0; i < 12; i++) {
+    const [bx,by] = pol(110, i*30);
+    s += `<g class="badge"><circle cx="${bx.toFixed(2)}" cy="${by.toFixed(2)}" r="8.4"/><text x="${bx.toFixed(2)}" y="${by.toFixed(2)}">${pad(i*5)}</text></g>`;
+  }
+  s += '</g>';
+  s += '<g class="hand" id="hh"><rect x="115.8" y="66" width="8.4" height="64" rx="4.2"/></g>';
+  s += '<g class="hand" id="mh"><rect x="117.9" y="31" width="4.2" height="99" rx="2.1"/></g>';
+  s += '<circle cx="120" cy="120" r="6.5" class="cap1"/><circle cx="120" cy="120" r="2.4" class="cap2"/>';
+  clock.innerHTML = s;
+}
+buildClock();
+const hh = $('#hh'), mh = $('#mh');
+let hDeg = 0, mDeg = 0;
+const nearest = (cur, target) => cur + (mod(target - cur + 180, 360) - 180);
+function setHands(t, animate){
+  hDeg = nearest(hDeg, (t%720)/2);
+  mDeg = nearest(mDeg, (t%60)*6);
+  clock.classList.toggle('instant', !animate);
+  hh.style.transform = `rotate(${hDeg}deg)`;
+  mh.style.transform = `rotate(${mDeg}deg)`;
+  updateDay(t);
+}
+
+/* Tagesleiste (Level 6) */
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="var(--night)"/></svg>';
+(function buildDaybar(){
+  let s = '';
+  for (let h = 0; h < 24; h++) s += `<i class="${h < 5 || h >= 22 ? 'n' : h < 10 ? 'w' : h < 18 ? 'd' : 'e'}"></i>`;
+  $('#daybar').innerHTML = s + '<span class="daymark" id="daymark"></span>';
+})();
+function updateDay(t){
+  const on = S.level === 6;
+  $('#day').hidden = !on;
+  $('#halfctl').hidden = !(on && S.mode === 'set');
+  if (!on) return;
+  const h = hour24(t);
+  $('#dayLabel').innerHTML = `${h >= 6 && h < 20 ? SUN : MOON}<span>${cap(deNoun(h))}</span><span class="en">${enPart(h)}</span>`;
+  $('#daymark').style.left = (t/1440*100).toFixed(2) + '%';
+  document.querySelectorAll('#halfctl [data-half]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.half) === (t >= 720 ? 1 : 0))));
+}
+
+function miniClock(t, size){
+  const hd = (t%720)/2, md = (t%60)*6;
+  const p = (r, d) => [20 + Math.sin(d*Math.PI/180)*r, 20 - Math.cos(d*Math.PI/180)*r].map(v => v.toFixed(2));
+  let tk = '';
+  for (let i = 0; i < 12; i++) { const [a,b] = p(14.5, i*30), [c,d] = p(17, i*30); tk += `<line class="m-tk" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }
+  const [hx,hy] = p(8.5, hd), [mx,my] = p(13.5, md);
+  return `<svg class="mini" viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true"><circle cx="20" cy="20" r="18.5" class="m-face"/>${tk}<line class="m-h" x1="20" y1="20" x2="${hx}" y2="${hy}"/><line class="m-m" x1="20" y1="20" x2="${mx}" y2="${my}"/><circle cx="20" cy="20" r="2" class="m-c"/></svg>`;
+}
+$('#logo').innerHTML = miniClock(10*60+10, 52);
+
+/* Ziehen im Modus „Uhr stellen“ */
+let drag = null;
+function svgPoint(e){
+  const m = clock.getScreenCTM(); if (!m) return null;
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  const dx = p.x - 120, dy = p.y - 120;
+  return {r: Math.hypot(dx, dy), a: mod(Math.atan2(dx, -dy)*180/Math.PI, 360)};
+}
+const step = () => S.level === 5 ? 1 : 5;
+function moveMinute(a){
+  const mm = mod(Math.round(a/6/step())*step(), 60);
+  let delta = mm - setT%60;
+  if (delta > 30) delta -= 60; if (delta < -30) delta += 60;
+  setT = mod(setT + delta, domain(S.level));
+}
+function moveHour(a){
+  const m = setT%60, half = Math.floor(setT/720);
+  const H = mod(Math.round(a/30 - m/60), 12);
+  setT = half*720 + H*60 + m;
+}
+clock.addEventListener('pointerdown', e => {
+  if (S.mode !== 'set' || !Q || Q.done) return;
+  const p = svgPoint(e); if (!p || p.r > 120) return;
+  const hd = mod((setT%720)/2, 360), diff = Math.abs(mod(p.a - hd + 180, 360) - 180);
+  drag = (p.r < 66 && diff < 24) ? 'h' : 'm';
+  clock.classList.add('dragging');
+  try { clock.setPointerCapture(e.pointerId); } catch (err) {}
+  if (drag === 'm') moveMinute(p.a); else moveHour(p.a);
+  setHands(setT, false); clearCheck();
+  e.preventDefault();
+});
+clock.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = svgPoint(e); if (!p || p.r < 6) return;
+  if (drag === 'm') moveMinute(p.a); else moveHour(p.a);
+  setHands(setT, false);
+});
+const endDrag = () => { drag = null; clock.classList.remove('dragging'); };
+clock.addEventListener('pointerup', endDrag);
+clock.addEventListener('pointercancel', endDrag);
+clock.addEventListener('keydown', e => {
+  if (S.mode !== 'set' || !Q || Q.done) return;
+  const map = {ArrowRight: step(), ArrowUp: step(), ArrowLeft: -step(), ArrowDown: -step(), PageUp: 60, PageDown: -60};
+  if (!(e.key in map)) return;
+  e.preventDefault(); setT = mod(setT + map[e.key], domain(S.level)); setHands(setT, false); clearCheck();
+});
+$('#setctl').addEventListener('click', e => {
+  const b = e.target.closest('[data-hour]'); if (!b || !Q || Q.done) return;
+  setT = mod(setT + 60*Number(b.dataset.hour), domain(S.level)); setHands(setT, true); clearCheck();
+});
+$('#halfctl').addEventListener('click', e => {
+  const b = e.target.closest('[data-half]'); if (!b || !Q || Q.done) return;
+  setT = Number(b.dataset.half)*720 + setT%720; setHands(setT, true); clearCheck();
+});
+function clearCheck(){ if (Q && Q.check && !Q.check.ok) { Q.check = null; renderTask(); } }
+
+/* ---------- Vorlesen ---------- */
+const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+let voices = [];
+const vlang = v => (v.lang || '').replace('_','-').toLowerCase();
+// Spaß- und Roboterstimmen von macOS/iOS, die für Kinder seltsam klingen
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|espeak)\b/i;
+function vScore(v, lang){
+  const l = vlang(v), n = v.name || '';
+  if (!l.startsWith(lang)) return -999;
+  let s = lang === 'de' ? (l === 'de-de' ? 6 : 2) : (l === 'en-gb' ? 8 : l === 'en-us' ? 4 : 1);
+  if (NOVELTY.test(n)) s -= 100;
+  if (/premium/i.test(n)) s += 50;
+  if (/natural|neural/i.test(n)) s += 45;
+  if (/enhanced|erweitert|verbessert/i.test(n)) s += 40;
+  if (/google/i.test(n)) s += 30;
+  if (/online/i.test(n)) s += 8;
+  if (lang === 'de' && /\b(anna|petra|helena|markus|yannick|viktor|katja|conrad|amala|seraphina|florian|killian)\b/i.test(n)) s += 10;
+  if (lang === 'en' && /\b(daniel|kate|serena|martha|arthur|stephanie|oliver|libby|sonia|ryan|maisie|thomas|jamie)\b/i.test(n)) s += 10;
+  return s;
+}
+const ranked = lang => voices.map(v => ({v, s: vScore(v, lang)})).filter(x => x.s > -500).sort((a, b) => b.s - a.s).map(x => x.v);
+function voiceFor(lang){
+  const uri = lang === 'de' ? S.voiceDe : S.voiceEn;
+  if (uri) { const v = voices.find(v => v.voiceURI === uri); if (v) return v; }
+  return ranked(lang)[0] || null;
+}
+function loadVoices(){ try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } fillVoiceSelects(); }
+const keep = [];
+let speechUnlocked = false;
+function speak(list){
+  if (!canSpeak || !list.length) return;
+  const go = () => list.forEach(([text, lang]) => {
+    try {
+      const u = new SpeechSynthesisUtterance(lang === 'en' ? text.replace(/a\.m\./g, 'A.M.').replace(/p\.m\./g, 'P.M.') : text);
+      const v = voiceFor(lang);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'de' ? 'de-DE' : 'en-GB';
+      u.rate = Number(S.rate); u.pitch = 1; u.volume = 1;
+      keep.push(u);
+      u.onend = u.onerror = () => { const i = keep.indexOf(u); if (i >= 0) keep.splice(i, 1); };
+      speechSynthesis.speak(u);
+      speechUnlocked = true;
+    } catch (e) {}
+  });
+  try {
+    if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(go, 90); }
+    else go();
+  } catch (e) {}
+}
+// Nach einem Klick: beim allerersten Mal sofort sprechen (iPad erlaubt Sprache nur direkt nach einer Berührung), danach kurz nach dem Klang
+function speakAfterChime(list){ if (!S.sound) return; if (speechUnlocked) setTimeout(() => speak(list), 380); else speak(list); }
+
+function fillVoiceSelects(){
+  [['de', '#vDe', 'voiceDe'], ['en', '#vEn', 'voiceEn']].forEach(([lang, sel, key]) => {
+    const el = $(sel), list = ranked(lang);
+    if (!list.length) { el.innerHTML = `<option value="">Keine ${lang === 'de' ? 'deutsche' : 'englische'} Stimme gefunden</option>`; el.disabled = true; return; }
+    el.disabled = false;
+    el.innerHTML = `<option value="">Automatisch: ${esc(list[0].name)}</option>` + list.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+    el.value = list.some(v => v.voiceURI === S[key]) ? S[key] : '';
+  });
+  $('#vRate').value = String(S.rate);
+}
+if (canSpeak) { loadVoices(); try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) {} setTimeout(loadVoices, 600); }
+else $('#voiceHint').textContent = 'Dieser Browser kann leider nicht vorlesen. Safari, Chrome und Edge können es.';
+$('#vDe').addEventListener('change', e => { S.voiceDe = e.target.value; save(); speak([['Es ist Viertel nach drei.', 'de']]); });
+$('#vEn').addEventListener('change', e => { S.voiceEn = e.target.value; save(); speak([["It's quarter past three.", 'en']]); });
+$('#vRate').addEventListener('change', e => { S.rate = Number(e.target.value); save(); });
+$('#voicePanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-test]'); if (!b) return;
+  speak([b.dataset.test === 'de' ? ['Es ist halb vier. Super gemacht!', 'de'] : ["It's half past three. Well done!", 'en']]);
+});
+$('#tVoice').addEventListener('click', () => {
+  const p = $('#voicePanel'); p.hidden = !p.hidden;
+  $('#tVoice').setAttribute('aria-pressed', String(!p.hidden)); $('#tVoice').setAttribute('aria-expanded', String(!p.hidden));
+  if (!p.hidden) loadVoices();
+});
+
+/* ---------- Klänge ---------- */
+let ac = null, master = null;
+function audio(){
+  if (!ac) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    ac = new C();
+    const comp = ac.createDynamicsCompressor();
+    master = ac.createGain(); master.gain.value = .55;
+    master.connect(comp); comp.connect(ac.destination);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function bell(f, t0, dur, vol){
+  [[1, 1], [2, .3], [3.01, .1], [4.2, .04]].forEach(([mul, amp], k) => {
+    const o = ac.createOscillator(), g = ac.createGain(), d = dur / (1 + k*.7);
+    o.type = 'sine'; o.frequency.value = f*mul;
+    g.gain.setValueAtTime(.0001, t0); g.gain.linearRampToValueAtTime(vol*amp, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + d + .05);
+  });
+}
+function tone(ok){
+  if (!S.sound) return;
+  try {
+    const a = audio(); if (!a) return;
+    const now = a.currentTime + .01;
+    if (ok) { bell(1046.5, now, 1.0, .42); bell(1568, now + .12, 1.2, .36); }
+    else {
+      const o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      o.type = 'triangle'; o.frequency.setValueAtTime(330, now); o.frequency.exponentialRampToValueAtTime(247, now + .28);
+      g.gain.setValueAtTime(.0001, now); g.gain.linearRampToValueAtTime(.32, now + .02); g.gain.exponentialRampToValueAtTime(.0001, now + .42);
+      o.connect(lp); lp.connect(g); g.connect(master); o.start(now); o.stop(now + .46);
+    }
+  } catch (e) {}
+}
+
+/* ---------- Anzeige ---------- */
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const spkBtn = (text, lang) => canSpeak ? `<button class="spk" data-act="speak" data-lang="${lang}" data-text="${esc(text)}" aria-label="Vorlesen">${SPK}</button>` : '';
+const langPill = L => `<span class="pill ${L}">${L === 'de' ? 'Auf Deutsch' : 'In English'}</span>`;
+function solBlock(t, langs){
+  const rows = langs.map(L => {
+    const p = phrase(t, L);
+    return `<div class="solrow"><span class="lang">${L.toUpperCase()}</span><div class="ph"><b>${esc(cap(p.main))}</b>${p.alts.length ? `<span class="alt">auch richtig: ${p.alts.map(esc).join(' · ')}</span>` : ''}</div>${spkBtn(p.main, L)}</div>`;
+  }).join('');
+  return `<div class="sol"><div class="digital">${S.level === 6 ? d24(t) : digital(t)}</div>${rows}</div>`;
+}
+const nextBtn = () => '<div class="row"><button class="btn primary" data-act="next" id="nextBtn">Nächste Uhr</button></div>';
+function progressHTML(){
+  const lv = LEVELS[S.level-1], n = S.prog[S.level] || 0;
+  let dots = ''; for (let i = 0; i < GOAL; i++) dots += `<i class="${i < Math.min(n, GOAL) ? 'on' : ''}"></i>`;
+  return `<div class="prog"><span>Level ${lv.n} · ${lv.name}</span><span class="dots" aria-hidden="true">${dots}</span><span>${n >= GOAL ? 'geschafft' : n + ' von ' + GOAL}</span></div>`;
+}
+const otherLang = L => L === 'de' ? 'en' : 'de';
+
+function renderRead(){
+  const L = Q.lang, lv6 = S.level === 6;
+  let h = `<div class="eyebrow"><span>Wie spät ist es?</span>${langPill(L)}</div><div class="choices">`;
+  h += Q.choices.map((t, i) => {
+    let cls = 'choice';
+    if (Q.done) cls += t === Q.t ? ' right' : (i === Q.pick ? ' wrong' : ' dim');
+    const label = lv6 ? `<span><b class="cd">${shown(t, L)}</b><small>${esc(phrase(t, L).main)}</small></span>` : `<span>${esc(cap(phrase(t, L).main))}</span>`;
+    return `<button class="${cls}" data-act="choice" data-i="${i}" ${Q.done ? 'disabled' : ''}><span class="key">${i+1}</span>${label}</button>`;
+  }).join('') + '</div>';
+  if (!Q.done) h += lv6
+    ? `<p class="hint">Schau auf die Uhr und auf die Tageszeit darunter. ${L === 'de' ? 'Nach 12 Uhr mittags rechnet man 12 dazu.' : 'Vor 12 Uhr mittags: a.m., danach: p.m.'}</p>`
+    : '<p class="hint">Tippe auf die richtige Antwort. Am Computer gehen auch die Tasten 1 bis 4.</p>';
+  else {
+    h += Q.ok ? `<div class="fb ok"><p><strong>${Q.praise}</strong> Das ist richtig.</p></div>`
+              : `<div class="fb no"><p><strong>Fast!</strong> Richtig ist die grüne Antwort.</p><p>${tipFor(Q.t, L)}</p></div>`;
+    h += solBlock(Q.t, [L, otherLang(L)]) + nextBtn();
+  }
+  return h;
+}
+function sayLangs(){ return S.lang === 'both' ? ['de','en'] : [S.lang]; }
+function renderSay(){
+  const langs = sayLangs(), lv6 = S.level === 6;
+  let lead = S.lang === 'both' ? 'Sag sie zuerst auf Deutsch, dann auf Englisch.' : (S.lang === 'de' ? 'Sag sie auf Deutsch.' : 'Say it in English!');
+  if (lv6) lead += S.lang === 'en' ? ' Use a.m. or p.m.' : ' Auf Deutsch in der 24-Stunden-Zeit, zum Beispiel „fünfzehn Uhr dreißig“.';
+  let h = `<div class="eyebrow"><span>Sag die Uhrzeit laut!</span></div><p class="lead">${lead}</p>`;
+  if (!Q.revealed) {
+    h += `<p class="hint">Schau dir beide Zeiger an. Erst den kurzen roten, dann den langen blauen.${lv6 ? ' Und dann die Tageszeit unter der Uhr.' : ''}</p>`;
+    h += '<div class="row"><button class="btn primary" data-act="reveal" id="revealBtn">Lösung zeigen</button></div>';
+  } else {
+    h += solBlock(Q.t, langs);
+    h += '<p class="lead"><b>Hast du es richtig gesagt?</b></p>';
+    h += '<div class="row"><button class="btn good" data-act="selfok" id="okBtn">Ja, richtig!</button><button class="btn" data-act="selfno">Noch nicht</button></div>';
+    h += `<p class="hint">${tipFor(Q.t, langs[langs.length-1])}</p>`;
+  }
+  return h;
+}
+function renderSet(){
+  const L = Q.lang, p = phrase(Q.t, L), lv6 = S.level === 6;
+  let h = `<div class="eyebrow"><span>Stell die Uhr auf:</span>${langPill(L)}</div>`;
+  h += `<p class="target"><span>${esc(cap(p.main))}</span>${spkBtn(p.main, L)}</p>`;
+  if (!Q.done) {
+    h += '<p class="hint">Zieh den langen blauen Zeiger rund um die Uhr. Der kurze rote Zeiger wandert dabei mit, wie bei einer echten Uhr. Du kannst den roten Zeiger auch direkt anfassen.' + (lv6 ? ' Unter der Uhr wählst du, ob es vor oder nach 12 Uhr mittags ist.' : '') + '</p>';
+    if (Q.check && !Q.check.ok) h += `<div class="fb no"><p><strong>Noch nicht ganz.</strong> Deine Uhr zeigt ${lv6 ? d24(Q.check.t) : digital(Q.check.t)}.</p><p>${Q.check.msg}</p></div>`;
+    h += `<div class="row"><button class="btn primary" data-act="check" id="checkBtn">Prüfen</button>${Q.check ? '<button class="btn" data-act="show">Lösung zeigen</button>' : ''}</div>`;
+  } else {
+    h += Q.ok ? `<div class="fb ok"><p><strong>${Q.praise}</strong> Die Uhr stimmt.</p></div>`
+              : `<div class="fb no"><p><strong>So sieht es aus.</strong> ${tipFor(Q.t, L)}</p></div>`;
+    h += solBlock(Q.t, [L, otherLang(L)]) + nextBtn();
+  }
+  return h;
+}
+function renderTask(){
+  const html = S.mode === 'read' ? renderRead() : S.mode === 'say' ? renderSay() : renderSet();
+  $('#task').innerHTML = html + progressHTML();
+}
+function focusId(id){ const el = document.getElementById(id); if (el) try { el.focus({preventScroll:true}); } catch (e) { el.focus(); } }
+
+function setMsg(t){
+  const h = hourOf(Q.t), m = Q.t%60, nh = h%12+1, sh = hourOf(t), sm = t%60;
+  if (S.level === 6 && mod(t, 720) === mod(Q.t, 720)) {
+    const pm = Q.t >= 720;
+    return `Die Zeiger stimmen! Gesucht ist aber eine Zeit ${pm ? 'nach' : 'vor'} 12 Uhr mittags. Tippe unter der Uhr auf „${pm ? '12 bis 24 Uhr · p.m.' : '0 bis 12 Uhr · a.m.'}“.`;
+  }
+  const p = phrase(Q.t, Q.lang).main;
+  if (S.level === 6 && Q.lang === 'de' && hour24(Q.t) > 12 && sh !== h && sm === m) return `Die Minuten stimmen! Für die Stunde rechnest du ${hour24(Q.t)} − 12 = ${h}. Der kurze rote Zeiger muss also zur ${h}.`;
+  if (sm === m) {
+    if (S.level !== 6 && Q.lang === 'de' && m > 20 && sh === nh) return `Der blaue Zeiger stimmt! Aber bei „${p}“ ist es noch nicht ${nh} Uhr. Der rote Zeiger muss zwischen der ${h} und der ${nh} stehen.`;
+    if (S.level !== 6 && Q.lang === 'en' && m === 30 && sh === nh) return `Der blaue Zeiger stimmt! „Half past ${enNum(h)}“ heißt: ${h} Uhr ist schon eine halbe Stunde vorbei. Der rote Zeiger muss zwischen der ${h} und der ${nh} stehen.`;
+    return 'Der lange blaue Zeiger stimmt! Schau jetzt nochmal auf den kurzen roten Zeiger.';
+  }
+  if (sh === h) return m === 0 ? 'Die Stunde passt! Der lange blaue Zeiger muss genau auf die 12.' : m%5 === 0 ? `Die Stunde passt! Der lange blaue Zeiger muss auf die ${m/5}.` : `Die Stunde passt! Der lange blaue Zeiger muss auf ${m} Minuten.`;
+  return 'Lies den Satz nochmal langsam und stell zuerst den langen blauen Zeiger ein.';
+}
+
+function award(){
+  S.stars++; S.prog[S.level] = (S.prog[S.level] || 0) + 1; save(); updateStars(true); renderLevels();
+  if (S.prog[S.level] === GOAL) {
+    const nx = LEVELS[S.level];
+    toast(nx ? `Level ${S.level} geschafft! Bereit für Level ${nx.n}: ${nx.name}?` : 'Alle Level geschafft! Du bist ein echter Uhren-Profi.');
+  }
+}
+
+$('#task').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || !Q) return;
+  const act = b.dataset.act;
+  if (act === 'speak') { speak([[b.dataset.text, b.dataset.lang]]); return; }
+  if (act === 'next') { newQuestion(); return; }
+  if (act === 'choice' && !Q.done) {
+    const i = Number(b.dataset.i); Q.pick = i; Q.done = true; Q.ok = Q.choices[i] === Q.t;
+    if (Q.ok) award(); tone(Q.ok); renderTask(); focusId('nextBtn');
+    speakAfterChime([[phrase(Q.t, Q.lang).main, Q.lang]]);
+    return;
+  }
+  if (act === 'reveal') {
+    Q.revealed = true; renderTask(); focusId('okBtn');
+    if (S.sound) speak(sayLangs().map(L => [phrase(Q.t, L).main, L]));
+    return;
+  }
+  if (act === 'selfok') { award(); tone(true); newQuestion(); return; }
+  if (act === 'selfno') { retry.push({t: Q.t, due: qCount + 3, level: S.level}); newQuestion(); return; }
+  if (act === 'check') {
+    if (setT === Q.t) {
+      Q.done = true; Q.ok = Q.first; if (Q.ok) award(); tone(true); renderTask(); focusId('nextBtn');
+      speakAfterChime([[phrase(Q.t, Q.lang).main, Q.lang]]);
+    } else {
+      Q.first = false; Q.check = {ok:false, t:setT, msg:setMsg(setT)}; tone(false); renderTask(); focusId('checkBtn');
+    }
+    return;
+  }
+  if (act === 'show') { setT = Q.t; setHands(setT, true); Q.done = true; Q.ok = false; renderTask(); focusId('nextBtn'); }
+});
+
+document.addEventListener('keydown', e => {
+  if (S.mode !== 'read' || !Q || Q.done || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest && e.target.closest('select')) return;
+  const n = Number(e.key);
+  if (n >= 1 && n <= 4) { const b = document.querySelector(`.choice[data-i="${n-1}"]`); if (b) b.click(); }
+});
+
+/* ---------- Einstellungen ---------- */
+const narrow = () => window.matchMedia && matchMedia('(max-width:600px)').matches;
+function updateSum(){ $('#setsum').textContent = `Einstellungen: Level ${S.level} · ${({de:'Deutsch', en:'English', both:'Beides'})[S.lang]}`; }
+function renderLevels(){
+  updateSum();
+  $('#levels').innerHTML = LEVELS.map(l => `<button class="chip" data-level="${l.n}" aria-pressed="${S.level === l.n}"><b>${l.n}</b> ${l.name}${(S.prog[l.n] || 0) >= GOAL ? '<span class="done" aria-label="geschafft"></span>' : ''}</button>`).join('');
+}
+function renderLangs(){
+  updateSum();
+  const opts = [['de','Deutsch'],['en','English'],['both','Beides']];
+  $('#langs').innerHTML = opts.map(([k, v]) => `<button class="chip" data-lang="${k}" aria-pressed="${S.lang === k}">${v}</button>`).join('');
+}
+function applyMode(){
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === S.mode)));
+  document.body.classList.toggle('set-mode', S.mode === 'set');
+  $('#setctl').hidden = S.mode !== 'set';
+  clock.setAttribute('aria-label', S.mode === 'set' ? 'Lernuhr zum Einstellen. Pfeiltasten bewegen den Minutenzeiger, Bild auf und ab die Stunde.' : 'Lernuhr');
+}
+function applyToggles(){
+  clock.classList.toggle('nohelp', !S.help);
+  $('#legend').hidden = !S.help;
+  $('#tHelp').setAttribute('aria-pressed', String(S.help));
+  $('#tSound').setAttribute('aria-pressed', String(S.sound));
+}
+function updateStars(pop){
+  $('#starCount').textContent = S.stars;
+  if (pop) { const el = $('#stars'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+}
+document.querySelector('.modes').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === S.mode) return;
+  S.mode = b.dataset.mode; save(); applyMode(); newQuestion();
+});
+$('#levels').addEventListener('click', e => {
+  const b = e.target.closest('[data-level]'); if (!b) return;
+  S.level = Number(b.dataset.level); save(); renderLevels(); newQuestion();
+  if (narrow()) $('#setwrap').open = false;
+});
+$('#langs').addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  S.lang = b.dataset.lang; save(); renderLangs(); newQuestion();
+  if (narrow()) $('#setwrap').open = false;
+});
+$('#tHelp').addEventListener('click', () => { S.help = !S.help; save(); applyToggles(); });
+$('#tSound').addEventListener('click', () => { S.sound = !S.sound; save(); applyToggles(); if (!S.sound && canSpeak) try { speechSynthesis.cancel(); } catch (e) {} });
+
+let resetArmed = null;
+$('#reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!resetArmed) {
+    b.textContent = 'Wirklich alle Sterne löschen? Nochmal tippen';
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = 'Sterne zurücksetzen'; }, 4000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  S.stars = 0; S.prog = EMPTY_PROG(); save(); updateStars(false); renderLevels(); renderTask();
+  b.textContent = 'Sterne zurückgesetzt';
+  setTimeout(() => { b.textContent = 'Sterne zurücksetzen'; }, 2500);
+});
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4500);
+}
+
+/* ---------- Spickzettel ---------- */
+(function buildSheet(){
+  let rows = '';
+  for (let m = 0; m < 60; m += 5) {
+    const t = 3*60 + m;
+    rows += `<tr class="${m % 15 === 0 ? 'key' : ''}"><td>${miniClock(t, 38)}</td><td>${m === 0 ? 'die 12' : 'die ' + (m/5)}</td><td class="dig">${digital(t)}</td><td>${esc(cap(de(t).main))}</td><td>${esc(cap(en(t).main))}</td></tr>`;
+  }
+  $('#sheetBody').innerHTML = rows;
+  let cells = '<div><b>0:00</b>Mitternacht · 12 a.m.</div><div><b>12:00</b>Mittag · 12 p.m.</div>';
+  for (let h = 1; h <= 11; h++) cells += `<div><b>${h + 12}:00</b>${h} + 12 · ${h} p.m.</div>`;
+  $('#h24').innerHTML = cells;
+})();
+
+if (narrow()) $('#setwrap').open = false;
+renderLevels(); renderLangs(); applyMode(); applyToggles(); updateStars(false);
+newQuestion();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Louis lernt die Uhr",
+  "short_name": "Uhr lernen",
+  "description": "Uhrzeiten ablesen, laut sagen und einstellen, auf Deutsch und Englisch.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e8eef3",
+  "theme_color": "#1f5fd1",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
